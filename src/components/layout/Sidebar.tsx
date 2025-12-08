@@ -1,9 +1,9 @@
-import { 
-  LayoutDashboard, 
-  BookOpen, 
-  Calendar, 
-  GraduationCap, 
-  FileText, 
+import {
+  LayoutDashboard,
+  BookOpen,
+  Calendar,
+  GraduationCap,
+  FileText,
   CreditCard,
   Bell,
   Settings,
@@ -17,13 +17,17 @@ import {
   Megaphone,
   Building2,
   Activity,
-  KeyRound
+  KeyRound,
+  X
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 import userProfileImage from "@/assets/user-profile.png";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const navItems = [
   { title: "Dashboard", icon: LayoutDashboard, path: "/" },
@@ -48,18 +52,15 @@ const secondaryItems = [
   { title: "Settings", icon: Settings, path: "/settings" },
 ];
 
-export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
-
+function SidebarContent({ collapsed, setCollapsed, onNavigate }: {
+  collapsed: boolean;
+  setCollapsed?: (v: boolean) => void;
+  onNavigate?: () => void;
+}) {
   return (
-    <aside 
-      className={cn(
-        "fixed left-0 top-0 h-screen bg-sidebar text-sidebar-foreground transition-all duration-300 z-50 flex flex-col",
-        collapsed ? "w-20" : "w-64"
-      )}
-    >
+    <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-sidebar-border">
+      <div className="flex items-center justify-between p-4 border-b border-sidebar-border shrink-0">
         {!collapsed && (
           <div className="flex items-center gap-3 animate-fade-in">
             <div className="w-10 h-10 rounded-lg bg-sidebar-primary flex items-center justify-center">
@@ -76,24 +77,27 @@ export function Sidebar() {
             <span className="text-sidebar-primary-foreground font-bold text-lg">H</span>
           </div>
         )}
-        <button 
-          onClick={() => setCollapsed(!collapsed)}
-          className={cn(
-            "p-2 rounded-lg hover:bg-sidebar-accent transition-colors",
-            collapsed && "mx-auto mt-2"
-          )}
-        >
-          {collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
-        </button>
+        {setCollapsed && (
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className={cn(
+              "p-2 rounded-lg hover:bg-sidebar-accent transition-colors",
+              collapsed && "mx-auto mt-2"
+            )}
+          >
+            {collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
+          </button>
+        )}
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+      {/* Navigation - scrollable */}
+      <nav className="flex-1 p-3 space-y-1 overflow-y-auto min-h-0">
         <div className="space-y-1">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={onNavigate}
               className={cn("nav-item", collapsed && "justify-center px-2")}
               activeClassName="nav-item-active"
             >
@@ -119,6 +123,7 @@ export function Sidebar() {
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={onNavigate}
               className={cn("nav-item", collapsed && "justify-center px-2")}
               activeClassName="nav-item-active"
             >
@@ -130,7 +135,7 @@ export function Sidebar() {
       </nav>
 
       {/* User Profile */}
-      <div className="p-3 border-t border-sidebar-border">
+      <div className="p-3 border-t border-sidebar-border shrink-0">
         <div className={cn(
           "flex items-center gap-3 p-2 rounded-lg hover:bg-sidebar-accent transition-colors cursor-pointer",
           collapsed && "justify-center"
@@ -152,6 +157,63 @@ export function Sidebar() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+export function MobileSidebar() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="lg:hidden">
+          <Menu size={24} />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="p-0 w-[280px] bg-sidebar text-sidebar-foreground border-sidebar-border flex flex-col h-full [&>button]:hidden">
+        <div className="flex flex-col h-full overflow-hidden">
+          {/* Close button */}
+          <div className="absolute right-3 top-3 z-10">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-sidebar-foreground hover:bg-sidebar-accent"
+              onClick={() => setOpen(false)}
+            >
+              <X size={18} />
+            </Button>
+          </div>
+          <SidebarContent collapsed={false} onNavigate={() => setOpen(false)} />
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+export function Sidebar() {
+  const [collapsed, setCollapsed] = useState(false);
+  const isMobile = useIsMobile();
+
+  // Don't render the fixed sidebar on mobile
+  if (isMobile) return null;
+
+  return (
+    <aside
+      className={cn(
+        "fixed left-0 top-0 h-screen bg-sidebar text-sidebar-foreground transition-all duration-300 z-50 flex flex-col",
+        collapsed ? "w-20" : "w-64"
+      )}
+    >
+      <SidebarContent collapsed={collapsed} setCollapsed={setCollapsed} />
     </aside>
   );
+}
+
+export function useSidebarWidth() {
+  const isMobile = useIsMobile();
+  const [collapsed] = useState(false);
+
+  if (isMobile) return 0;
+  return collapsed ? 80 : 256;
 }
