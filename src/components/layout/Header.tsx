@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
+import { MobileSidebar } from "./Sidebar";
 export function Header() {
   const currentDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -14,6 +15,7 @@ export function Header() {
   return (
     <header className="h-16 bg-card border-b border-border px-6 flex items-center justify-between sticky top-0 z-40">
       <div className="flex items-center gap-4">
+        <MobileSidebar />
         <div>
           <h2 className="text-xl font-semibold text-foreground">Welcome back, Moses!</h2>
           <p className="text-sm text-muted-foreground">{currentDate}</p>
@@ -24,8 +26,8 @@ export function Header() {
         {/* Search */}
         <div className="relative hidden md:block">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-          <Input 
-            placeholder="Search courses, grades..." 
+          <Input
+            placeholder="Search courses, grades..."
             className="pl-10 w-64 bg-muted/50 border-border focus:bg-card"
           />
         </div>
